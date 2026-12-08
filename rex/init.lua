@@ -1,0 +1,13 @@
+rex.unbind("alt+cmd+left", "pane.focus.left")
+rex.unbind("alt+cmd+right", "pane.focus.right")
+rex.unbind("alt+cmd+up", "pane.focus.up")
+rex.unbind("alt+cmd+down", "pane.focus.down")
+rex.unbind("alt+cmd+[", "client.navigate.back")
+rex.unbind("alt+cmd+]", "client.navigate.forward")
+
+rex.bind("ctrl+cmd+[", "client.navigate.back")
+rex.bind("ctrl+cmd+]", "client.navigate.forward")
+rex.bind("ctrl+cmd+h", "pane.focus.left")
+rex.bind("ctrl+cmd+l", "pane.focus.right")
+rex.bind("ctrl+cmd+k", "pane.focus.up")
+rex.bind("ctrl+cmd+j", "pane.focus.down")

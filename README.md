@@ -14,7 +14,7 @@ Omarchy (Arch Linux).
 | `git/`       | Git configuration         | `~/.gitconfig`                    |
 | `tmux/`      | Tmux configuration        | `~/.tmux.conf`                    |
 | `ghostty/`   | Ghostty terminal config   | `~/.config/ghostty/config`        |
-| `herdr/`     | herdr config (prefix `C-a`, rest default) | `~/.config/herdr/config.toml` |
+| `rex/`       | Rex keyboard shortcuts    | `${XDG_CONFIG_HOME:-~/.config}/rex/init.lua` |
 | `brewfiles/` | Homebrew package lists    | (macOS only, used by `make set-packages`) |
 | `packages/`  | apt + pacman package lists | (Linux only, used by `make set-apt-packages` / `make set-pacman-packages`) |
 | `offline-devkit/` | Airgapped bundle builder  | (builds an offline NvChad + LSP/DAP + utils installer; see below) |
@@ -33,10 +33,10 @@ of `pacman`.
 
 ### macOS
 Installs Xcode CLI tools, Homebrew, packages from the Brewfile (including
-[herdr](https://herdr.dev), bun and util-linux for `setsid`), and the Rust toolchain.
+bun and util-linux for `setsid`), and the Rust toolchain.
 
 ### Ubuntu
-Installs packages via apt, then Starship, zoxide, uv, ruff, herdr, bun, and the Rust toolchain via their official install scripts.
+Installs packages via apt, then Starship, zoxide, uv, ruff, bun, and the Rust toolchain via their official install scripts.
 
 ### Omarchy (Arch Linux)
 Installs packages via `pacman` from `packages/pacman-packages.txt`. Arch's
@@ -44,7 +44,7 @@ official repos already carry recent Starship, zoxide, uv, ruff, lazygit and
 Go, so those come from pacman rather than the curl installers used on Ubuntu.
 Neovim is still pinned to v0.11.6 via tarball (the repo build rolls forward to
 0.12+, which breaks nvim-treesitter master), Rust still comes from rustup, and
-herdr and bun (not in the Arch repos) come from their official install scripts.
+bun (not in the Arch repos) comes from its official install script.
 
 Concourse `fly` must match the server version, so `make set-fly` downloads it
 from the server. Set `export CONCOURSE_URL=https://<concourse>` in
@@ -82,12 +82,17 @@ the `offline-devkit` Claude Code skill.
 | `make set-rust`            | yes   | yes    | yes     | Install Rust toolchain (rustup + rustfmt, clippy, rust-analyzer, rust-src) |
 | `make set-rust-tools`      | yes   | yes    | yes     | Install cargo tools via cargo-binstall (nextest, bacon, cargo-watch, cargo-edit, cargo-expand, cargo-audit) |
 | `make update-rust`         | yes   | yes    | yes     | `rustup update stable` + bump the cargo tools |
-| `make set-herdr`           | brew  | yes    | yes     | Install [herdr](https://herdr.dev) agent multiplexer (part of `make install`) |
 | `make set-setsid`          | yes   | yes    | yes     | macOS: link util-linux `setsid` into `~/.local/bin`; Linux: verify it exists |
 | `make set-bun`             | brew  | yes    | yes     | Install [bun](https://bun.sh) (Linux → `~/.bun/bin`) |
 | `make set-fly`             | yes   | yes    | yes     | Download Concourse `fly` from `$CONCOURSE_URL` → `~/.local/bin` (skipped if unset) |
 | `make clean`               | yes   | --     | --      | Remove unlisted Homebrew packages    |
 | `make unlink`              | yes   | yes    | yes     | Remove all symlinks                  |
+
+Rex is installed separately. `make link-rex` links its shortcuts without
+overwriting an existing config; move an existing `init.lua` first. Run
+`rex config reload` on the Rex server after linking. Shortcuts changed in the
+Rex app take precedence over this file. App appearance and other client
+settings are not managed by this config.
 
 ## Tmux
 

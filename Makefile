@@ -33,17 +33,17 @@ endif
 # ============================================================
 
 ifeq ($(OS),Darwin)
-install: set-xcode set-brew set-packages set-neovim set-rust set-rust-tools set-go-packages set-tmux-plugins link set-hunk set-herdr set-setsid set-bun set-fly set-nvim-tools set-default-shell
+install: set-xcode set-brew set-packages set-neovim set-rust set-rust-tools set-go-packages set-tmux-plugins link set-hunk set-setsid set-bun set-fly set-nvim-tools set-default-shell
 	@echo "Installation complete. Start zsh now: exec zsh  (or open a new terminal / re-login)"
 	@echo "If tmux is running, reload config: make tmux-reload"
 else ifeq ($(ARCH_LINUX),yes)
 # Arch/Omarchy: starship, zoxide, uv, ruff, lazygit and go all come from
 # pacman (set-pacman-packages), so the Debian-only curl installers are omitted.
-install: set-pacman-packages set-neovim set-rust set-rust-tools set-go-packages set-tmux-plugins link set-hunk set-herdr set-setsid set-bun set-fly set-nvim-tools set-default-shell
+install: set-pacman-packages set-neovim set-rust set-rust-tools set-go-packages set-tmux-plugins link set-hunk set-setsid set-bun set-fly set-nvim-tools set-default-shell
 	@echo "Installation complete. Start zsh now: exec zsh  (or open a new terminal / re-login)"
 	@echo "If tmux is running, reload config: make tmux-reload"
 else
-install: set-apt-packages set-neovim set-lazygit set-starship set-zoxide set-uv set-ruff set-golang set-rust set-rust-tools set-go-packages set-tmux-plugins link set-hunk set-herdr set-setsid set-bun set-fly set-nvim-tools set-default-shell
+install: set-apt-packages set-neovim set-lazygit set-starship set-zoxide set-uv set-ruff set-golang set-rust set-rust-tools set-go-packages set-tmux-plugins link set-hunk set-setsid set-bun set-fly set-nvim-tools set-default-shell
 	@echo "Installation complete. Start zsh now: exec zsh  (or open a new terminal / re-login)"
 	@echo "If tmux is running, reload config: make tmux-reload"
 endif
@@ -339,22 +339,6 @@ else
 	fi
 endif
 
-# herdr (agent multiplexer) — https://herdr.dev
-# macOS: Homebrew core formula (Brewfile). Linux (Ubuntu + Arch): not in
-# apt/pacman, so use the official installer, which drops a checksum-verified
-# release binary into ~/.local/bin/herdr (same convention as nvim/lazygit).
-set-herdr:
-ifeq ($(OS),Darwin)
-	@echo "On macOS, herdr is installed via brew (herdr)"
-else
-	@if command -v herdr > /dev/null 2>&1 || [ -x "$(HOME)/.local/bin/herdr" ]; then \
-		echo "herdr already installed"; \
-	else \
-		echo "Installing herdr from herdr.dev..."; \
-		curl -fsSL https://herdr.dev/install.sh | HERDR_INSTALL_DIR="$(HOME)/.local/bin" sh; \
-	fi
-endif
-
 # setsid (run a program in a new session, detached from the terminal).
 # Linux: part of util-linux (always present; listed in apt/pacman packages).
 # macOS: Homebrew util-linux is keg-only, and putting its whole bin/ on PATH
@@ -495,7 +479,7 @@ set-nvim-tools:
 # Symlinks
 # ============================================================
 
-link: link-zshrc link-starship link-dircolors link-gitconfig link-tmux link-tmux-layout link-tmux-rebalance link-tmux-colwidths link-nvim link-ghostty link-herdr
+link: link-zshrc link-starship link-dircolors link-gitconfig link-tmux link-tmux-layout link-tmux-rebalance link-tmux-colwidths link-nvim link-ghostty link-rex
 	@echo "All symlinks created."
 
 link-zshrc:
@@ -576,10 +560,20 @@ link-ghostty:
 	@mkdir -p $(HOME)/.config/ghostty
 	@ln -sf $(DOTFILES_DIR)/ghostty/config $(HOME)/.config/ghostty/config
 
-link-herdr:
-	@echo "Linking herdr config"
-	@mkdir -p $(HOME)/.config/herdr
-	@ln -sf $(DOTFILES_DIR)/herdr/config.toml $(HOME)/.config/herdr/config.toml
+link-rex:
+	@echo "Linking Rex config"
+	@config_dir="$${XDG_CONFIG_HOME:-$(HOME)/.config}/rex"; \
+	target="$$config_dir/init.lua"; \
+	mkdir -p "$$config_dir"; \
+	if [ -e "$$target" ] || [ -L "$$target" ]; then \
+		if [ "$$(readlink "$$target" 2>/dev/null)" = "$(DOTFILES_DIR)/rex/init.lua" ]; then \
+			echo "  Rex config already linked"; \
+			exit 0; \
+		fi; \
+		echo "  Existing $$target left untouched; move it before linking."; \
+		exit 1; \
+	fi; \
+	ln -s "$(DOTFILES_DIR)/rex/init.lua" "$$target"
 
 # ============================================================
 # Shell configuration
@@ -739,12 +733,13 @@ unlink:
 	@[ -L $(HOME)/.local/bin/setsid ] && rm -f $(HOME)/.local/bin/setsid || true
 	@rm -f $(HOME)/.config/nvim
 	@rm -f $(HOME)/.config/ghostty/config
-	@rm -f $(HOME)/.config/herdr/config.toml
+	@target="$${XDG_CONFIG_HOME:-$(HOME)/.config}/rex/init.lua"; \
+	if [ "$$(readlink "$$target" 2>/dev/null)" = "$(DOTFILES_DIR)/rex/init.lua" ]; then rm -f "$$target"; fi
 	@rm -f $(HOME)/.config/puppeteer.json
 
 .PHONY: install install-nvchad install-others set-rust set-rust-tools update-rust \
-        set-xcode set-brew set-packages set-apt-packages set-pacman-packages set-neovim set-lazygit set-starship set-zoxide set-uv set-ruff set-golang set-go-packages set-nvchad-deps set-hunk set-herdr set-setsid set-bun set-fly set-omp set-omp-skills omp set-nvim-tools \
-        link link-zshrc link-starship link-dircolors link-gitconfig link-tmux link-tmux-layout link-tmux-rebalance link-tmux-colwidths link-nvim link-ghostty link-herdr \
+        set-xcode set-brew set-packages set-apt-packages set-pacman-packages set-neovim set-lazygit set-starship set-zoxide set-uv set-ruff set-golang set-go-packages set-nvchad-deps set-hunk set-setsid set-bun set-fly set-omp set-omp-skills omp set-nvim-tools \
+        link link-zshrc link-starship link-dircolors link-gitconfig link-tmux link-tmux-layout link-tmux-rebalance link-tmux-colwidths link-nvim link-ghostty link-rex \
         set-default-shell check-plugins \
         set-tmux-plugins tmux-restart tmux-reload status update \
         clean unlink
